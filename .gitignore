@@ -1,0 +1,9 @@
+/data/
+/dist/
+/bin/
+*.db
+*.db-*
+.env
+/mylingo
+/mylingo.exe
+/*.exe
