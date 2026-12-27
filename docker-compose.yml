@@ -1,0 +1,20 @@
+services:
+  mylingo:
+    build: .
+    ports:
+      - "8090:8090"
+    environment:
+      LISTEN: 0.0.0.0:8090
+      DATA_DIR: /data
+      DATABASE: /data/star_typing.db
+      TTS_CACHE_DIR: /data/tts
+      TRANSLATE_OFFLINE: "1"
+      # Чтобы отдать готовую веб-сборку New_MyLingoStar:
+      # MOBILE_MODULE_DIR: /mobile-module
+    volumes:
+      - mylingo-data:/data
+      # - ./mobile-module:/mobile-module:ro
+    restart: unless-stopped
+
+volumes:
+  mylingo-data:
