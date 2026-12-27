@@ -14,7 +14,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Teslyar75/GO_New_MyLingoStar-/internal/webui"
 	"github.com/Teslyar75/Go_Web_Star_Typing/pkg/mylingo"
 )
 
@@ -97,7 +96,6 @@ func (c Config) options() mylingo.Options {
 type Handler struct {
 	core    http.Handler
 	closeFn func() error
-	module  http.Handler
 	cfg     Config
 }
 
@@ -111,11 +109,7 @@ func New(cfg Config) (*Handler, error) {
 		return nil, err
 	}
 
-	h := &Handler{core: core, closeFn: closeFn, cfg: cfg}
-	if !moduleReady(cfg.MobileDir) {
-		h.module = webui.Handler()
-	}
-	return h, nil
+	return &Handler{core: core, closeFn: closeFn, cfg: cfg}, nil
 }
 
 func moduleReady(dir string) bool {
@@ -143,13 +137,8 @@ func (h *Handler) Config() Config {
 }
 
 func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	p := path.Clean("/" + r.URL.Path)
-	if p == "/" {
-		http.Redirect(w, r, webui.MountPath, http.StatusFound)
-		return
-	}
-	if h.module != nil && webui.Owns(p) {
-		h.module.ServeHTTP(w, r)
+	if path.Clean("/"+r.URL.Path) == "/" {
+		http.Redirect(w, r, mylingo.MountPath, http.StatusFound)
 		return
 	}
 	h.core.ServeHTTP(w, r)
@@ -201,10 +190,10 @@ func Serve(ctx context.Context, cfg Config) error {
 }
 
 func moduleSource(h *Handler) string {
-	if h.module != nil {
-		return "embedded"
+	if moduleReady(h.cfg.MobileDir) {
+		return h.cfg.MobileDir
 	}
-	return h.cfg.MobileDir
+	return "встроенный"
 }
 
 func shutdownHTTP(srv *http.Server) error {
