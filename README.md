@@ -2,25 +2,27 @@
 
 Go-версия **MyLingoStar** (Stage 10b): автономное мобильное / PWA-приложение для изучения языков и тот же модуль, который Star Typing открывает в отсеке **«Иностранные языки»** по адресу `/mobile-module/`.
 
-Ядро берётся из [`Go_Web_Star_Typing`](https://github.com/Teslyar75/Go_Web_Star_Typing) (`pkg/mylingo`, коммит `b988fea8998736b7271d9f0f54c67db6d7c4c94f`). Эталон интерфейса — [`New_MyLingoStar`](https://github.com/Teslyar75/New_MyLingoStar). Контракт общий: те же маршруты `/api/*`, тот же JWT (`Authorization: Bearer` или cookie `st_token`) и та же SQLite-база `star_typing.db`.
+Ядро берётся из [`Go_Web_Star_Typing`](https://github.com/Teslyar75/Go_Web_Star_Typing) (`pkg/mylingo`). Эталон интерфейса — [`New_MyLingoStar`](https://github.com/Teslyar75/New_MyLingoStar). Контракт общий: те же маршруты `/api/*`, тот же JWT (`Authorization: Bearer` или cookie `st_token`) и та же SQLite-база `star_typing.db`.
 
 Сервер собирается с `CGO_ENABLED=0` (чистый Go, SQLite через `modernc.org/sqlite`).
+
+Версия ядра закреплена в `go.mod`. Чтобы править ядро рядом, создайте `go.work` с папками проекта и `../Go_Web_Star_Typing`.
 
 ## Что умеет этот репозиторий
 
 - Поднимает HTTP-сервер `mylingo`.
-- Отдаёт `/mobile-module/`: встроенную мобильную PWA-оболочку **или** готовую веб-сборку Expo из `MOBILE_MODULE_DIR`.
+- Отдаёт `/mobile-module/`: встроенную сборку New_MyLingoStar **или** свою из `MOBILE_MODULE_DIR`.
 - Перенаправляет `/` на `/mobile-module/`.
 - Отвечает на `/healthz`.
 - Обслуживает полный учебный `/api` MyLingoStar: пилоты и вход, языки EN/DE/FR/ES/IT, английский курс, путь обучения, тренажёры, синхронизация `/api/integration/*`, Edge TTS `/api/tts`, каталог Gutenberg, кабинет учителя.
 - Корректно останавливается по SIGINT / SIGTERM.
 
-Встроенная оболочка говорит с программой по протоколу **postMessage v1**:
+Модуль говорит с программой по протоколу **postMessage v1**:
 
 - модуль → хост: `{source:'mylingo-module', v:1, type}` (`ready`, `pilot`, …);
 - хост → модуль: `{source:'star-typing-host', v:1, type}` (`context`, `pilot`, `ticket`, `refresh`).
 
-Полный UI New_MyLingoStar подключается отдельно: достаточно указать каталог веб-экспорта.
+Обновить встроенную сборку: `scripts/update-site.sh` в репозитории ядра.
 
 ## Запуск на своём компьютере
 
@@ -81,7 +83,7 @@ docker compose up --build
 MOBILE_MODULE_DIR=/path/to/mobile-module go run ./cmd/mylingo
 ```
 
-В каталоге должен быть `index.html`. Тогда встроенная оболочка не используется.
+В каталоге должен быть `index.html`. Тогда встроенная сборка не используется.
 
 3. **Отдельный процесс рядом со Star Typing.** MyLingoStar ходит на свой `/api` с Bearer-токеном. Для iframe Star Typing модуль должен открываться с того же origin, что и хост, иначе браузер не даст прочитать `window.parent` и протокол v1 не включится.
 

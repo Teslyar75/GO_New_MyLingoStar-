@@ -49,8 +49,7 @@ func TestStandaloneServesModuleAndAPI(t *testing.T) {
 	assertRedirect(t, h, "/", "/mobile-module/")
 	assertContains(t, h, "/healthz", "ok")
 	assertContains(t, h, "/mobile-module/", "MyLingoStar")
-	assertContains(t, h, "/mobile-module/manifest.webmanifest", "mylingostar")
-	assertContains(t, h, "/mobile-module/app.js", "mylingo-module")
+	assertContains(t, h, "/mobile-module/", "/mobile-module/_expo/") // настоящая сборка New_MyLingoStar, а не заглушка
 	assertOK(t, h, "GET", "/api/languages", "")
 	assertOK(t, h, "GET", "/api/tts/voices", "")
 
